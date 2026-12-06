@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Cofre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&family=Kalam:wght@400;700&display=swap">
+<style>
+/* VOICE: escape room de faculdade — misterioso, mas leve e divertido
+   IDEA: planta técnica (blueprint) de um cofre, com anotações à mão
+   PICTURE: um cofre de aço em 3D, com 2 trancas, luz de senha e porta que abre de verdade
+   COLOUR and TYPE: azul Univali como papel de cianotipia, aço escovado, caneta coral; Barlow Condensed + Kalam
+   LAYOUT: cabeçalho com trilha de etapas; uma tela por fase; empilha no celular */
+:root{color-scheme:light dark;--bg:light-dark(#0b5ea8,#06294a);--bg2:light-dark(#09528f,#041f39);--ink:#fff;--soft:rgba(255,255,255,.8);--line:rgba(255,255,255,.38);--hot:#ff6f59;--blue:#0361AA;--ok:#3dff8a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip;
+ background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px);
+ background-size:24px 24px,24px 24px,120px 120px,120px 120px;-webkit-tap-highlight-color:transparent}
+h1,h2{font-family:"Barlow Condensed",sans-serif;font-weight:800;line-height:1.05;margin:0 0 12px;text-wrap:balance}
+h1{font-size:clamp(38px,7vw,56px)}h2{font-size:clamp(30px,5vw,42px)}
+.wrap{max-width:1100px;margin:0 auto;padding:16px max(4vw,16px) 48px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:14px;border-bottom:1px dashed var(--line);margin-bottom:24px}
+header b{font:800 24px "Barlow Condensed",sans-serif}
+.rail{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.rail li{display:flex;align-items:center;gap:6px;font:600 15px "Barlow Condensed",sans-serif;color:var(--soft);padding:4px 10px;border:1px solid var(--line);border-radius:99px}
+.rail li i{width:10px;height:10px;border-radius:50%;border:1.5px solid currentColor}
+.rail li.on{color:#fff;border-color:#fff;background:rgba(255,255,255,.1)}.rail li.done i{background:#fff;box-shadow:0 0 10px #fff}.rail li.done{color:#fff}
+.stage{display:none}.stage.show{display:block;animation:in .45s ease both}
+@keyframes in{from{opacity:0;transform:translateY(10px)}}
+.lead{color:var(--soft);max-width:60ch;margin:0 0 20px;font-size:17px}
+.btn{font:800 20px "Barlow Condensed",sans-serif;letter-spacing:.02em;min-height:48px;padding:10px 26px;border-radius:10px;border:2px solid #fff;background:#fff;color:var(--blue);cursor:pointer}
+.btn.ghost{background:transparent;color:#fff}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+.note{font-family:Kalam,cursive;color:#fff;font-size:19px;transform:rotate(-1.5deg);display:inline-block;border-bottom:2px solid var(--hot);margin:0 0 22px}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
+
+/* ===== cofre de aço ===== */
+.vs{container-type:inline-size;width:100%;max-width:420px;margin:0 auto;perspective:1600px;padding-bottom:5cqw}
+.vbody{position:relative;aspect-ratio:1/1.06;border-radius:4cqw;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;
+ background:radial-gradient(circle at 5% 4%,#c3cad0 0 1cqw,#434a51 1.3cqw,transparent 1.6cqw),radial-gradient(circle at 95% 4%,#c3cad0 0 1cqw,#434a51 1.3cqw,transparent 1.6cqw),radial-gradient(circle at 5% 96%,#c3cad0 0 1cqw,#434a51 1.3cqw,transparent 1.6cqw),radial-gradient(circle at 95% 96%,#c3cad0 0 1cqw,#434a51 1.3cqw,transparent 1.6cqw),linear-gradient(160deg,#66707a,#343b42 50%,#1f2429);
+ box-shadow:inset 0 .6cqw 0 rgba(255,255,255,.25),inset 0 -1.5cqw 3cqw rgba(0,0,0,.5),0 6cqw 8cqw -2cqw rgba(0,0,0,.6)}
+.vbody::after{content:"";position:absolute;left:12%;right:12%;bottom:-4.5cqw;height:4.5cqw;background:linear-gradient(90deg,#15191c 0 14%,transparent 14% 86%,#15191c 86%);border-radius:0 0 1cqw 1cqw}
+.cav{position:absolute;inset:6% 6% 8%;border-radius:2.4cqw;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#323a42,#0b0e11 70%);box-shadow:inset 0 0 0 1.4cqw #171b1f,inset 0 3cqw 5cqw rgba(0,0,0,.85)}
+.shelf{position:absolute;left:5%;right:5%;top:66%;height:2.4cqw;background:linear-gradient(#7a838c,#3a4148);box-shadow:0 2.5cqw 4cqw rgba(0,0,0,.7)}
+.folder{position:absolute;left:21%;right:21%;bottom:34%;transform-origin:50% 100%;opacity:0;transition:opacity .6s 1.4s,transform .8s 2.6s cubic-bezier(.3,1.5,.5,1),filter .8s 2.6s}.vs.open .folder{opacity:1}
+.folder svg{width:100%;display:block}
+.glow{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,rgba(255,226,160,.55),transparent 65%);opacity:0;transition:opacity 1s 2s}
+.door{position:absolute;inset:5.5% 5.5% 7.5%;transform-origin:0 50%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transform:translateZ(2px);transition:transform 2.2s .9s cubic-bezier(.5,0,.2,1)}
+.face,.back{position:absolute;inset:0;border-radius:2.6cqw}.face{transform:translateZ(1px)}.back{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face{background:radial-gradient(circle at 28% 18%,rgba(255,255,255,.4),transparent 45%),repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,rgba(0,0,0,.035) 1px 3px),linear-gradient(145deg,#c2c9cf,#7d868f 42%,#a3abb2 62%,#5c656d);
+ box-shadow:inset 0 0 0 .5cqw #4b535a,inset 0 0 0 1.5cqw #a9b1b8,inset 0 0 0 2cqw #59616a,inset 1cqw 1cqw 3cqw rgba(255,255,255,.35),inset -1.5cqw -1.5cqw 4cqw rgba(0,0,0,.45)}
+.back{transform:translateZ(-12px) rotateY(180deg);background:repeating-linear-gradient(0deg,transparent 0 16%,#6f7880 16% 20%,transparent 20% 34%),linear-gradient(90deg,#3a4147,#565f67 50%,#2f353a);box-shadow:inset 0 0 0 1.5cqw #262b30}
+.edge{position:absolute;top:0;bottom:0;left:100%;width:12px;transform-origin:0 50%;transform:rotateY(90deg);background:linear-gradient(90deg,#9aa3ab,#5b636b 60%,#3d444a)}
+.plate{position:absolute;left:50%;top:6%;transform:translateX(-50%);padding:.6cqw 3cqw;border-radius:1cqw;background:linear-gradient(#2c3237,#454d54);color:#cfd6dc;font:800 3.4cqw/1.2 "Barlow Condensed",sans-serif;letter-spacing:.25em;box-shadow:inset 0 .3cqw .6cqw rgba(0,0,0,.6),0 .3cqw 0 rgba(255,255,255,.4)}
+.lamps{position:absolute;left:0;right:0;bottom:6%;display:flex;justify-content:center;gap:5cqw}
+.l{display:flex;flex-direction:column;align-items:center;gap:.8cqw;color:#2d3439;font:800 2.8cqw/1 "Barlow Condensed",sans-serif;letter-spacing:.1em;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.l i{width:4.2cqw;height:4.2cqw;border-radius:50%;background:radial-gradient(circle at 35% 30%,#a8473c,#4d120d 70%);box-shadow:0 0 0 .7cqw #3a4147,inset 0 -.4cqw .8cqw rgba(0,0,0,.6);transition:background .4s,box-shadow .4s}
+.lp i{background:radial-gradient(circle at 35% 30%,#59616a,#23282c 70%)}
+.vs.t1 .l1 i,.vs.t2 .l2 i,.vs.open .lp i{background:radial-gradient(circle at 35% 30%,#d6ffe6,var(--ok) 45%,#0b8a3e);box-shadow:0 0 0 .7cqw #3a4147,0 0 4cqw var(--ok)}
+.vs.pw:not(.open) .lp i{background:radial-gradient(circle at 35% 30%,#ffd0c8,#ff3b2f 45%,#8a0f08);box-shadow:0 0 0 .7cqw #3a4147,0 0 4cqw #ff3b2f;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.mech{position:absolute;left:12%;right:12%;top:15%;width:76%;height:auto;overflow:visible}
+.wheel,.dial{transform-box:view-box;transform-origin:100px 100px}
+.wheel{transition:transform 1.3s cubic-bezier(.5,0,.2,1)}
+.dial{transition:transform 1.3s cubic-bezier(.5,0,.2,1)}
+.vs.open .wheel{transform:rotate(-420deg)}.vs.open .dial{transform:rotate(300deg)}
+.vs.open .door{transform:translateZ(2px) rotateY(-112deg)}
+.vs.open .glow{opacity:1}.vs.open .folder{transform:scale(1.08) translateY(-2%);filter:drop-shadow(0 0 3cqw rgba(255,214,120,.8))}
+.vs.jam .door{animation:jam .9s ease}.vs.jam .wheel{animation:wig .9s ease}
+@keyframes jam{20%{transform:translateZ(2px) rotateY(-5deg)}40%{transform:translateZ(2px) rotateY(-1deg)}60%{transform:translateZ(2px) rotateY(-4deg)}80%{transform:translateZ(2px) rotateY(0)}}
+@keyframes wig{30%{transform:rotate(-28deg)}60%{transform:rotate(-8deg)}80%{transform:rotate(-20deg)}}
+
+/* nível 1 */
+.syms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(8px,2vw,16px);max-width:720px;transition:opacity .3s,transform .3s}
+.syms.mix{opacity:0;transform:scale(.95) rotate(-1deg)}
+.sym{background:#fff;border:0;border-radius:12px;padding:clamp(8px,2vw,18px);cursor:pointer;aspect-ratio:1.45;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .15s}
+.sym:hover{transform:translateY(-2px)}.sym svg{width:100%;height:auto;display:block}
+.sym.wrong{animation:shake .4s;outline:4px solid var(--hot);outline-offset:3px}
+.sym.right{outline:4px solid #fff;outline-offset:4px;box-shadow:0 0 30px #fff}
+@keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+.msg{font-family:Kalam,cursive;font-size:18px;min-height:1.6em;margin-top:12px;color:var(--soft)}
+.msg.bad{color:#ffd2ca}.msg.good{color:#d6ffe6}
+/* nível 2 */
+.board{display:grid;gap:2px;background:rgba(255,255,255,.4);padding:2px;border-radius:8px;width:min(100%,calc(64vh * var(--ar)));margin:0 auto 0 0;touch-action:manipulation}
+.pc{aspect-ratio:var(--ar);border:0;padding:0;background-repeat:no-repeat;cursor:pointer;border-radius:2px;transition:transform .2s,filter .2s}
+.pc.sel{transform:scale(.88);outline:3px solid var(--hot);filter:brightness(1.15);position:relative;z-index:1}
+.board.solved{gap:0;padding:0;background:none;box-shadow:0 0 40px rgba(255,255,255,.5)}.board.solved .pc{border-radius:0}
+/* nível 3 */
+.p3{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}
+.table{min-height:200px;border:2px dashed var(--line);border-radius:14px;padding:22px;display:flex;flex-wrap:wrap;gap:16px;align-content:center;justify-content:center;background:var(--bg2)}
+.tile{position:relative;width:clamp(76px,20vw,104px);aspect-ratio:1;border-radius:12px;border:0;background:#fff;color:var(--blue);font:800 clamp(48px,12vw,64px)/1 "Barlow Condensed",sans-serif;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.tile.lift{opacity:.3}.tile.sel{outline:4px solid var(--hot);outline-offset:3px}
+.tile.hover{transform:scale(1.08);outline:4px dashed #fff;outline-offset:4px}
+.tile.bad{animation:shake .45s;background:#ffd9d2;color:#c2321f}
+.tile.num{color:var(--hot);cursor:default;padding-top:10px}.tile.num small{position:absolute;top:7px;left:0;right:0;font:600 13px Barlow,sans-serif;color:var(--blue)}
+.tile.born{animation:born .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes born{from{transform:scale(.3) rotate(-20deg)}}
+.dghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%) rotate(-6deg) scale(1.08);box-shadow:0 18px 30px rgba(0,0,0,.35)}
+.clues{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.clues li{background:#fff;color:#123;border-radius:4px;padding:12px 16px 12px 44px;position:relative;font:400 19px/1.35 Kalam,cursive;box-shadow:0 4px 0 rgba(0,0,0,.18);animation:drop .5s cubic-bezier(.3,1.4,.5,1) both}
+.clues li:nth-child(odd){transform:rotate(-.6deg)}.clues li:nth-child(even){transform:rotate(.5deg)}
+.clues li::before{content:attr(data-n);position:absolute;left:14px;top:12px;font-weight:700;color:var(--hot)}
+.clues li.locked{background:transparent;color:var(--soft);border:2px dashed var(--line);box-shadow:none;font:400 15px Barlow,sans-serif;animation:none}
+@keyframes drop{from{opacity:0;translate:0 -14px}}
+/* tela do cofre */
+.vault{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,360px);gap:36px;align-items:center}
+.status{font:800 26px/1.15 "Barlow Condensed",sans-serif;margin:0 0 16px;min-height:1.2em}
+.panel{display:none}.panel.show{display:block;animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.who{display:flex;align-items:flex-end;gap:12px;margin-bottom:18px}
+#girl{flex:none;width:140px}.who svg{width:100%;display:block;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))}
+.bubble{position:relative;background:#fff;color:#123;border-radius:16px;padding:12px 16px;font:700 20px/1.25 Kalam,cursive;margin-bottom:60px}
+.bubble::after{content:"";position:absolute;left:-12px;bottom:14px;border:8px solid transparent;border-right:14px solid #fff}
+.screen{font:800 50px/1 "Barlow Condensed",sans-serif;letter-spacing:.35em;text-align:center;padding:14px 0 14px .35em;border:2px solid #fff;border-radius:10px;background:#071c30;color:#9effc4;text-shadow:0 0 12px rgba(61,255,138,.6);margin-bottom:14px}
+.screen.err{color:#ff8a7a;border-color:var(--hot);text-shadow:0 0 12px rgba(255,80,60,.7);animation:shake .4s}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.keys button{min-height:56px;border-radius:10px;border:1.5px solid var(--line);background:rgba(255,255,255,.08);color:#fff;font:800 28px "Barlow Condensed",sans-serif;cursor:pointer}
+.keys button:active{background:#fff;color:var(--blue)}
+.keys .ok{background:#fff;color:var(--blue)}
+.final{display:none;text-align:center;margin-top:34px}.final.show{display:block;animation:in .7s both}
+.final h2{font-size:clamp(36px,6vw,52px)}.final .lead{margin:0 auto 22px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(3,30,60,.72);padding:20px}
+.modal.show{display:grid;animation:in .3s both}
+.card{border:2px solid #fff;border-radius:16px;padding:26px;max-width:400px;width:100%;text-align:center;background:var(--bg)}
+.card .vs{max-width:190px;margin-bottom:14px}
+.small{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.intro,.p3,.vault{grid-template-columns:minmax(0,1fr)}.intro .vs{max-width:290px;order:-1}.vault .vs{max-width:300px}.rail li span{display:none}#girl{width:115px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important;transition-delay:0s!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <b>O Cofre</b>
+ <ol class="rail" id="rail">
+  <li><i></i><span>Símbolos</span></li><li><i></i><span>Quebra-cabeça</span></li><li><i></i><span>A Senha</span></li><li><i></i>⭐<span>Trabalho</span></li>
+ </ol>
+</header>
+
+<section class="stage show" id="s0">
+ <div class="intro">
+  <div>
+   <h1>Tem um trabalho trancado neste cofre.</h1>
+   <p class="lead">O cofre tem duas trancas, e cada uma só se solta quando você vence um desafio. Resolva os dois para chegar ao último, que guarda o segredo final.</p>
+   <span class="note">Dica: preste atenção em tudo. Até nas letras.</span><br>
+   <button class="btn" id="go">Começar</button>
+  </div>
+  <div class="vbox" id="v0"></div>
+ </div>
+</section>
+
+<section class="stage" id="s1">
+ <h2>Tranca 1 · A Univali</h2>
+ <p class="lead">Só um destes é o emblema verdadeiro da UNIVALI. Os outros são falsificações. Você conhece mesmo a Univali?</p>
+ <div class="syms" id="syms"></div>
+ <p class="msg" id="msg1"></p>
+</section>
+
+<section class="stage" id="s2">
+ <h2>Tranca 2 · Quebra-cabeça</h2>
+ <p class="lead">A foto da turma foi rasgada em pedaços. Toque em uma peça e depois em outra para trocá-las de lugar. Monte o quebra-cabeça para avançar nesta fase.</p>
+ <div class="board" id="board"></div>
+ <p class="msg" id="msg2"></p>
+</section>
+
+<section class="stage" id="s3">
+ <h2>A Senha</h2>
+ <p class="lead">Quatro letras que têm muito significado. Arraste uma letra sobre a outra para uni-las (ou toque em uma e depois na outra). As pistas dizem quais devem se juntar.</p>
+ <div class="p3">
+  <div>
+   <div class="table" id="table"></div>
+   <p class="msg" id="msg3"></p>
+   <button class="btn" id="toVault" style="display:none">Ir para o cofre</button>
+  </div>
+  <ol class="clues" id="clues"></ol>
+ </div>
+</section>
+
+<section class="stage" id="sV">
+ <div class="vault">
+  <div id="vMain"></div>
+  <div>
+   <p class="status" id="status"></p>
+   <div class="panel" id="pWho">
+    <div class="who"><div id="girl"></div><div class="bubble">Essa não! Uma senha bloqueia o acesso ao cofre.</div></div>
+    <button class="btn" id="toLetters">Desvendar a senha</button>
+   </div>
+   <div class="panel" id="pKeys">
+    <div class="screen" id="screen">_ _ _</div>
+    <div class="keys" id="keys"></div>
+    <p class="small" style="margin:12px 0 8px">No computador, dá para digitar direto no teclado.</p>
+    <button class="btn ghost" id="back3">Rever as pistas</button>
+   </div>
+  </div>
+ </div>
+ <div class="final" id="final">
+  <h2>⭐ Trabalho encontrado!</h2>
+  <p class="lead" id="finalText"></p>
+  <button class="btn ghost" id="again">Jogar de novo</button>
+ </div>
+</section>
+</div>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true">
+ <div class="card"><div id="mPic"></div><h2 id="mTitle"></h2><p class="lead" id="mText" style="margin:0 auto 20px"></p><button class="btn" id="mBtn">Continuar</button></div>
+</div>
+
+<script>
+{
+/* ======= CONFIGURAÇÃO: edite aqui ======= */
+const CONFIG = {
+  foto: 'img/turma.jpg',      // foto do quebra-cabeça (troque o arquivo pela foto da turma, mesmo nome)
+  grade: 4,                   // 4 = 4x4 peças; 3 = mais fácil
+  letras: ['P','P','G','A'],  // iniciais do curso
+  senhaHash: 3533269947,      // hash de "328". Para outra senha, rode no console: hashSenha('123')
+  textoFinal: 'Você abriu o cofre! O trabalho será entregue pessoalmente, mas agora você já sabe onde ele estava guardado.'
+};
+/* ======================================== */
+
+const $ = s => document.querySelector(s);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const hash = s => { let x = 5381; for (const c of 'cofre:' + s) x = ((x * 33) ^ c.charCodeAt(0)) >>> 0; return x; };
+window.hashSenha = hash;
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} };
+let uid = 0;
+
+/* ---------- cofre de aço ---------- */
+function vault(cls = '') {
+  const u = ++uid;
+  const ticks = Array.from({ length: 50 }, (_, i) => `<line x1="100" y1="${i % 5 ? 69 : 66}" x2="100" y2="72" transform="rotate(${i * 7.2} 100 100)"/>`).join('');
+  const nums = Array.from({ length: 10 }, (_, i) => { const a = (i * 36 - 90) * Math.PI / 180; return `<text x="${100 + 22 * Math.cos(a)}" y="${102.5 + 22 * Math.sin(a)}">${i * 10}</text>`; }).join('');
+  const spokes = [0, 120, 240].map(a => `<g transform="rotate(${a} 100 100)"><line x1="100" y1="100" x2="100" y2="14" stroke="url(#sp${u})" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="12" r="8.5" fill="url(#kn${u})" stroke="#3a4147" stroke-width="1"/></g>`).join('');
+  return `<div class="vs ${cls}"><div class="vbody">
+   <div class="cav"><div class="shelf"></div><div class="folder">${folder()}</div><div class="glow"></div></div>
+   <div class="door"><div class="face">
+     <div class="plate">UNIVALI</div>
+     <svg class="mech" viewBox="0 0 200 200" aria-hidden="true">
+      <defs>
+       <linearGradient id="sp${u}" x1="0" x2="1"><stop offset="0" stop-color="#5f6870"/><stop offset=".5" stop-color="#e3e8ec"/><stop offset="1" stop-color="#59626a"/></linearGradient>
+       <radialGradient id="kn${u}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#a7b0b8"/><stop offset="1" stop-color="#4d555d"/></radialGradient>
+       <radialGradient id="dl${u}" cx=".4" cy=".35"><stop offset="0" stop-color="#f1f4f6"/><stop offset=".7" stop-color="#aab3ba"/><stop offset="1" stop-color="#6d767e"/></radialGradient>
+      </defs>
+      <circle cx="100" cy="100" r="84" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="3"/>
+      <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(255,255,255,.35)" stroke-width="1.5"/>
+      <g class="wheel">${spokes}<circle cx="100" cy="100" r="44" fill="#4a5259" stroke="#2c3237" stroke-width="2"/></g>
+      <g class="dial"><circle cx="100" cy="100" r="38" fill="url(#dl${u})" stroke="#3a4147" stroke-width="2"/><g stroke="#2d3439" stroke-width="1.2">${ticks}</g><g font-family="Barlow,sans-serif" font-size="7" font-weight="600" fill="#2d3439" text-anchor="middle">${nums}</g><circle cx="100" cy="100" r="11" fill="url(#kn${u})" stroke="#3a4147"/></g>
+      <path d="M100 56 l-4 -8 h8z" fill="#d22d1e"/>
+     </svg>
+     <div class="lamps"><span class="l l1"><i></i>TRANCA 1</span><span class="l l2"><i></i>TRANCA 2</span><span class="l lp"><i></i>SENHA</span></div>
+    </div><div class="edge"></div><div class="back"></div></div>
+  </div></div>`;
+}
+function folder() {
+  return `<svg viewBox="0 0 120 92" aria-hidden="true"><path d="M6 10H42L50 2H112Q118 2 118 8V86Q118 90 114 90H6Q2 90 2 86V14Q2 10 6 10Z" fill="#c98f35"/>
+  <rect x="10" y="7" width="98" height="40" rx="2" fill="#fbfbf7"/><rect x="16" y="13" width="60" height="3" fill="#c9ced3"/><rect x="16" y="20" width="80" height="3" fill="#c9ced3"/>
+  <path d="M2 28H118V86Q118 90 114 90H6Q2 90 2 86Z" fill="#f0bb58"/><path d="M2 28H118V32H2Z" fill="#ffd27a"/>
+  <rect x="30" y="50" width="60" height="26" rx="2" fill="#fff8e8" stroke="#c98f35"/>
+  <text x="60" y="61" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="800" font-size="10" fill="#0361AA">TRABALHO</text>
+  <text x="60" y="71" text-anchor="middle" font-family="Barlow,sans-serif" font-weight="600" font-size="7" fill="#5a4320">PPGA · UNIVALI</text></svg>`;
+}
+function girl() {
+  return `<svg viewBox="0 0 200 220" role="img" aria-label="Caricatura surpresa">
+  <defs><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2418"/><stop offset=".55" stop-color="#5a3622"/><stop offset="1" stop-color="#b9824f"/></linearGradient>
+  <radialGradient id="sk" cx=".45" cy=".4" r=".7"><stop offset="0" stop-color="#fde6d8"/><stop offset="1" stop-color="#f1c4aa"/></radialGradient></defs>
+  <path d="M40 84Q30 28 100 22Q172 26 162 88Q168 142 178 202Q152 214 130 198H70Q48 214 22 202Q34 142 40 84Z" fill="url(#hg)"/>
+  <path d="M16 220Q24 182 70 174H130Q176 182 184 220Z" fill="#1c1c22"/>
+  <path d="M85 140V178Q100 186 115 178V140Z" fill="#eebda0"/>
+  <ellipse cx="100" cy="100" rx="50" ry="56" fill="url(#sk)"/>
+  <ellipse cx="149" cy="106" rx="6" ry="10" fill="#efc0a5"/>
+  <circle cx="150" cy="121" r="6" fill="#f7f3ec" stroke="#c9bba5" stroke-width="1.5"/><circle cx="148.5" cy="119.5" r="1.8" fill="#fff"/>
+  <path d="M50 98Q42 40 100 33Q152 32 155 86Q147 58 124 50Q116 64 92 67Q66 72 50 98Z" fill="#4a2c1c"/>
+  <path d="M52 92Q38 132 46 172Q32 152 32 122Q34 98 52 92Z" fill="#5a3622"/>
+  <path d="M150 90Q164 130 156 174Q170 152 169 122Q166 100 150 90Z" fill="#6a4128"/>
+  <g fill="none" stroke="#4a2c1c" stroke-width="4" stroke-linecap="round"><path d="M64 68Q77 57 90 64"/><path d="M110 64Q123 57 136 68"/></g>
+  <g><ellipse cx="78" cy="90" rx="11" ry="13" fill="#fff"/><circle cx="78" cy="91" r="7" fill="#7a4a2a"/><circle cx="78" cy="91" r="3.4" fill="#26140b"/><circle cx="80.5" cy="88" r="2" fill="#fff"/>
+     <ellipse cx="122" cy="90" rx="11" ry="13" fill="#fff"/><circle cx="122" cy="91" r="7" fill="#7a4a2a"/><circle cx="122" cy="91" r="3.4" fill="#26140b"/><circle cx="124.5" cy="88" r="2" fill="#fff"/></g>
+  <g fill="none" stroke="#26140b" stroke-width="2.6" stroke-linecap="round"><path d="M66 84Q78 73 90 83"/><path d="M110 83Q122 73 134 84"/><path d="M66 84l-4 -3M134 84l4 -3"/></g>
+  <path d="M100 100Q96 112 101 114" fill="none" stroke="#d99a80" stroke-width="2" stroke-linecap="round"/>
+  <ellipse cx="66" cy="113" rx="10" ry="6" fill="#f59aa0" opacity=".4"/><ellipse cx="134" cy="113" rx="10" ry="6" fill="#f59aa0" opacity=".4"/>
+  <ellipse cx="100" cy="133" rx="9" ry="12" fill="#6e2232" stroke="#d9637c" stroke-width="3.5"/>
+  <g stroke="#ff6f59" stroke-width="4" stroke-linecap="round"><path d="M164 44L176 30"/><path d="M172 60L190 56"/><path d="M152 32L156 14"/></g></svg>`;
+}
+
+/* ---------- emblemas ---------- */
+function emblem(o = {}) {
+  const n = o.n || 3, k = o.k ?? 0.6875, p = 190 / n, w = p * (o.n === 2 ? 0.62 : 0.553), H = 460, id = 'cl' + (++uid);
+  const band = (a, b) => { const t = k * 205; return `<polygon points="${a + t},268 ${b + t},268 ${b + t - k * H},${268 + H} ${a + t - k * H},${268 + H}"/>`; };
+  let bands = o.noWedge ? band(-200, 538 + w) : '';
+  for (let i = 0; i < n; i++) bands += band(538 + i * p, 538 + i * p + w);
+  bands += band(538 + n * p, 1600);
+  const tr = o.mirror ? 'translate(1200 0) scale(-1 1)' : o.flip ? 'translate(0 946) scale(1 -1)' : '';
+  return `<svg viewBox="170 248 860 450" aria-hidden="true"><defs><clipPath id="${id}"><path d="M600 268H1010A410 410 0 0 1 600 678Z"/></clipPath></defs><g fill="#0361AA" transform="${tr}"><path d="M600 268H190A410 410 0 0 0 600 678Z"/><g clip-path="url(#${id})">${bands}</g></g></svg>`;
+}
+
+/* ---------- navegação ---------- */
+const done = [false, false, false, false];
+function show(id, step) {
+  document.querySelectorAll('.stage').forEach(s => s.classList.toggle('show', s.id === id));
+  [...$('#rail').children].forEach((li, i) => { li.classList.toggle('on', i === step); li.classList.toggle('done', done[i]); });
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+$('#v0').innerHTML = vault();
+$('#girl').innerHTML = girl();
+$('#go').onclick = () => { initL1(); show('s1', 0); };
+
+/* ---------- tranca 1: símbolos ---------- */
+const OPTS = [{ real: 1 }, { mirror: 1 }, { n: 4 }, { n: 5 }, { k: 0.3 }, { flip: 1 }, { k: -0.6875 }, { n: 2 }, { noWedge: 1 }];
+let tries = 0, opts = [], lock1 = false;
+function drawSyms() {
+  opts = shuffle([...OPTS]);
+  $('#syms').innerHTML = opts.map((o, i) => `<button class="sym" data-i="${i}" aria-label="Emblema ${i + 1}">${emblem(o)}</button>`).join('');
+}
+function initL1() { tries = 0; lock1 = false; drawSyms(); $('#msg1').textContent = ''; }
+$('#syms').onclick = async e => {
+  const b = e.target.closest('.sym'); if (!b || lock1) return;
+  lock1 = true; tries++;
+  if (opts[b.dataset.i].real) {
+    b.classList.add('right'); done[0] = true;
+    $('#msg1').className = 'msg good'; $('#msg1').textContent = 'Esse é o verdadeiro!';
+    await wait(600);
+    $('#mPic').innerHTML = vault();
+    $('#mTitle').textContent = 'Tranca 1 aberta';
+    $('#mText').textContent = tries === 1 ? 'De primeira! Você conhece bem a casa.' : `Você acertou na ${tries}ª tentativa. Falta uma tranca.`;
+    $('#modal').classList.add('show'); $('#mBtn').focus();
+    await wait(400); $('#mPic .vs').classList.add('t1');
+  } else {
+    b.classList.add('wrong'); buzz();
+    $('#msg1').className = 'msg bad'; $('#msg1').textContent = 'Falsificação! Embaralhando os emblemas…';
+    await wait(550); $('#syms').classList.add('mix');
+    await wait(320); drawSyms(); $('#syms').classList.remove('mix');
+    lock1 = false;
+  }
+};
+$('#mBtn').onclick = () => { $('#modal').classList.remove('show'); initL2(); show('s2', 1); };
+
+/* ---------- tranca 2: quebra-cabeça ---------- */
+function initL2() {
+  const N = CONFIG.grade, img = new Image(), board = $('#board');
+  img.onload = () => {
+    const ar = img.naturalWidth / img.naturalHeight;
+    board.style.setProperty('--ar', ar);
+    board.style.gridTemplateColumns = `repeat(${N},minmax(0,1fr))`;
+    board.className = 'board';
+    let order; do { order = shuffle([...Array(N * N).keys()]); } while (order.filter((v, i) => v === i).length > 1);
+    let sel = null, moves = 0;
+    $('#msg2').textContent = '';
+    const draw = () => {
+      board.innerHTML = order.map((v, i) => {
+        const x = (v % N) / (N - 1) * 100, y = Math.floor(v / N) / (N - 1) * 100;
+        return `<button class="pc${sel === i ? ' sel' : ''}" data-i="${i}" aria-label="Peça ${i + 1}" style="background-image:url('${CONFIG.foto}');background-size:${N * 100}% ${N * 100}%;background-position:${x}% ${y}%"></button>`;
+      }).join('');
+    };
+    draw();
+    board.onclick = async e => {
+      const b = e.target.closest('.pc'); if (!b || board.classList.contains('solved')) return;
+      const i = +b.dataset.i;
+      if (sel === null) sel = i;
+      else if (sel === i) sel = null;
+      else { [order[sel], order[i]] = [order[i], order[sel]]; sel = null; moves++; }
+      draw();
+      const right = order.filter((v, j) => v === j).length;
+      $('#msg2').className = 'msg'; $('#msg2').textContent = moves ? `Trocas: ${moves} · Peças no lugar: ${right} de ${N * N}` : '';
+      if (right === N * N) {
+        board.classList.add('solved'); done[1] = true;
+        $('#msg2').className = 'msg good'; $('#msg2').textContent = 'Foto completa!';
+        await wait(1200); unlockScene();
+      }
+    };
+  };
+  img.onerror = () => { board.innerHTML = '<p style="padding:20px">Não encontrei a foto em ' + CONFIG.foto + '</p>'; };
+  img.src = CONFIG.foto;
+}
+
+/* ---------- cena: trancas soltas, senha bloqueia ---------- */
+async function unlockScene() {
+  $('#vMain').innerHTML = vault('t1');
+  $('#pWho').classList.remove('show'); $('#pKeys').classList.remove('show');
+  const v = $('#vMain .vs'), st = $('#status');
+  st.textContent = 'Tranca 2 aberta…';
+  show('sV', 1);
+  await wait(700); v.classList.add('t2'); st.textContent = 'As duas trancas se soltaram! Abrindo o cofre…';
+  await wait(1300); v.classList.add('jam'); buzz();
+  await wait(900); v.classList.remove('jam'); v.classList.add('pw'); st.textContent = '…mas a porta não se mexeu.';
+  await wait(900); $('#pWho').classList.add('show');
+}
+$('#toLetters').onclick = () => { initL3(); show('s3', 2); };
+
+/* ---------- a senha: letras ---------- */
+const STEPS = [
+  { pair: 'PP', clue: 'Duas coisas iguais, quando se unem, viram uma só.' },
+  { pair: 'AG', clue: 'Viu só? Cada letra vale o seu lugar na fila do alfabeto. Agora, a sétima precisa encontrar a primeira.' },
+  { clue: 'Os gêmeos sempre vêm na frente. O resto vem depois. Agora é com o cofre.' }
+];
+let tiles = [], step = 0, selT = null, tid = 0;
+const pos = c => c.charCodeAt(0) - 64;
+function initL3() {
+  if (step === 0) tiles = shuffle(CONFIG.letras.map(c => ({ id: ++tid, ch: c })));
+  selT = null; drawTiles(); drawClues(); $('#msg3').textContent = '';
+}
+function drawClues() {
+  $('#clues').innerHTML = STEPS.slice(0, step + 1).map((s, i) => `<li data-n="${i + 1}">${s.clue}</li>`).join('')
+    + (step < STEPS.length - 1 ? `<li class="locked" data-n="">A próxima pista aparece quando você seguir esta.</li>` : '');
+  $('#toVault').style.display = step >= 2 ? '' : 'none';
+}
+function drawTiles(bornId) {
+  $('#table').innerHTML = tiles.map(t => t.val
+    ? `<div class="tile num${t.id === bornId ? ' born' : ''}"><small>${t.parts.map(pos).join(' + ')}</small>${t.val}</div>`
+    : `<div class="tile${selT === t.id ? ' sel' : ''}" data-id="${t.id}" role="button" tabindex="0" aria-label="Letra ${t.ch}">${t.ch}</div>`).join('');
+}
+function say(text, cls) { const m = $('#msg3'); m.className = 'msg ' + cls; m.textContent = text; }
+function fuse(aId, bId) {
+  const a = tiles.find(t => t.id === aId), b = tiles.find(t => t.id === bId);
+  selT = null;
+  if (!a || !b || a === b || a.val || b.val) return drawTiles();
+  const key = [a.ch, b.ch].sort().join('');
+  if (STEPS[step].pair === key) {
+    const nt = { id: ++tid, val: pos(a.ch) + pos(b.ch), parts: [a.ch, b.ch] };
+    tiles.splice(tiles.indexOf(b), 1, nt); tiles = tiles.filter(t => t !== a);
+    step++; drawTiles(nt.id); drawClues();
+    say(step >= 2 ? 'Isso! As letras já contaram tudo. Leia a última pista.' : 'Isso! Você está no caminho certo. Nova pista liberada.', 'good');
+  } else {
+    drawTiles(); buzz();
+    [aId, bId].forEach(id => $(`.tile[data-id="${id}"]`)?.classList.add('bad'));
+    say(STEPS.some(s => s.pair === key) ? 'Quase… mas ainda não é a vez delas. Siga a pista.' : 'Essa união não faz sentido. Releia a pista.', 'bad');
+  }
+}
+const table = $('#table');
+let drag = null;
+table.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.tile'); if (!el || el.classList.contains('num')) return;
+  drag = { id: +el.dataset.id, el, x: e.clientX, y: e.clientY, moved: false, ghost: null, over: null };
+  el.setPointerCapture(e.pointerId);
+});
+table.addEventListener('pointermove', e => {
+  if (!drag) return;
+  if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 8) return;
+  if (!drag.moved) {
+    drag.moved = true; drag.ghost = drag.el.cloneNode(true); drag.ghost.classList.add('dghost');
+    drag.ghost.style.width = drag.el.getBoundingClientRect().width + 'px';
+    document.body.appendChild(drag.ghost); drag.el.classList.add('lift');
+  }
+  drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px';
+  const t = document.elementFromPoint(e.clientX, e.clientY)?.closest('.tile:not(.num)');
+  if (drag.over && drag.over !== t) drag.over.classList.remove('hover');
+  drag.over = t && t !== drag.el ? t : null; drag.over && drag.over.classList.add('hover');
+});
+const endDrag = e => {
+  if (!drag) return;
+  const d = drag; drag = null;
+  if (d.moved) { d.ghost.remove(); d.el.classList.remove('lift'); if (d.over) fuse(d.id, +d.over.dataset.id); }
+  else if (e.type === 'pointerup') tapTile(d.id);
+};
+table.addEventListener('pointerup', endDrag);
+table.addEventListener('pointercancel', endDrag);
+function tapTile(id) {
+  if (selT === null) { selT = id; drawTiles(); }
+  else if (selT === id) { selT = null; drawTiles(); }
+  else fuse(selT, id);
+}
+table.addEventListener('keydown', e => { const el = e.target.closest('.tile:not(.num)'); if (el && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tapTile(+el.dataset.id); } });
+$('#toVault').onclick = () => {
+  $('#pWho').classList.remove('show'); $('#pKeys').classList.add('show');
+  $('#status').textContent = 'Digite a senha de 3 dígitos.';
+  code = ''; paint(); show('sV', 2);
+};
+$('#back3').onclick = () => show('s3', 2);
+
+/* ---------- teclado do cofre ---------- */
+let code = '', opened = false, busy = false;
+$('#keys').innerHTML = ['1','2','3','4','5','6','7','8','9','⌫','0','OK'].map(k => `<button data-k="${k}"${k === 'OK' ? ' class="ok"' : ''}>${k}</button>`).join('');
+function paint() { $('#screen').textContent = (code + '___').slice(0, 3).split('').join(' '); }
+function press(k) {
+  if (opened || busy) return;
+  if (k === '⌫') code = code.slice(0, -1);
+  else if (k === 'OK') { check(); return; }
+  else if (/^\d$/.test(k) && code.length < 3) { code += k; if (code.length === 3) setTimeout(check, 250); }
+  paint();
+}
+async function check() {
+  if (code.length < 3 || opened || busy) return;
+  const s = $('#screen');
+  if (hash(code) === CONFIG.senhaHash) {
+    opened = true; done[2] = true;
+    $('#pKeys').classList.remove('show');
+    $('#status').textContent = 'Senha correta! Abrindo…';
+    $('#vMain .vs').classList.add('open');
+    show('sV', 2);
+    await wait(3300);
+    done[3] = true; show('sV', 3);
+    $('#status').textContent = 'O cofre está aberto.';
+    $('#finalText').textContent = CONFIG.textoFinal;
+    $('#final').classList.add('show');
+  } else {
+    busy = true; s.textContent = 'ERRO'; void s.offsetWidth; s.classList.add('err'); buzz();
+    await wait(900); code = ''; busy = false; s.classList.remove('err'); paint();
+  }
+}
+$('#keys').onclick = e => { const b = e.target.closest('[data-k]'); b && press(b.dataset.k); };
+document.addEventListener('keydown', e => {
+  if (!$('#pKeys').classList.contains('show') || !$('#sV').classList.contains('show')) return;
+  if (/^\d$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') press('⌫');
+  else if (e.key === 'Enter') press('OK');
+});
+$('#again').onclick = () => location.reload();
+}
+</script>
+</body>
+</html>
