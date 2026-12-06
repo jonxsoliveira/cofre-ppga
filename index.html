@@ -287,7 +287,7 @@ function girl() {
 
 /* ---------- emblemas ---------- */
 function emblem(o = {}) {
-  const n = o.n || 4, k = o.k ?? 0.6875, p = 190 / n, w = p * (o.n === 2 ? 0.62 : 0.553), H = 460, id = 'cl' + (++uid);
+  const n = o.n || 3, k = o.k ?? 0.6875, p = 190 / n, w = p * (o.n === 2 ? 0.62 : 0.553), H = 460, id = 'cl' + (++uid);
   const band = (a, b) => { const t = k * 205; return `<polygon points="${a + t},268 ${b + t},268 ${b + t - k * H},${268 + H} ${a + t - k * H},${268 + H}"/>`; };
   let bands = o.noWedge ? band(-200, 538 + w) : '';
   for (let i = 0; i < n; i++) bands += band(538 + i * p, 538 + i * p + w);
@@ -308,7 +308,7 @@ $('#girl').innerHTML = girl();
 $('#go').onclick = () => { initL1(); show('s1', 0); };
 
 /* ---------- tranca 1: símbolos ---------- */
-const OPTS = [{ real: 1 }, { mirror: 1 }, { n: 3 }, { n: 5 }, { k: 0.3 }, { flip: 1 }, { k: -0.6875 }, { n: 2 }, { noWedge: 1 }];
+const OPTS = [{ real: 1 }, { mirror: 1 }, { n: 4 }, { n: 5 }, { k: 0.3 }, { flip: 1 }, { k: -0.6875 }, { n: 2 }, { noWedge: 1 }];
 let tries = 0, opts = [], lock1 = false;
 function drawSyms() {
   opts = shuffle([...OPTS]);
