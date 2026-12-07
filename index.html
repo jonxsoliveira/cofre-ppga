@@ -7,11 +7,6 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&family=Kalam:wght@400;700&display=swap">
 <style>
-/* VOICE: escape room de faculdade — misterioso, mas leve e divertido
-   IDEA: planta técnica (blueprint) de um cofre, com anotações à mão
-   PICTURE: um cofre de aço em 3D, com 2 trancas, luz de senha e porta que abre de verdade
-   COLOUR and TYPE: azul Univali como papel de cianotipia, aço escovado, caneta coral; Barlow Condensed + Kalam
-   LAYOUT: cabeçalho com trilha de etapas; uma tela por fase; empilha no celular */
 :root{color-scheme:light dark;--bg:light-dark(#0b5ea8,#06294a);--bg2:light-dark(#09528f,#041f39);--ink:#fff;--soft:rgba(255,255,255,.8);--line:rgba(255,255,255,.38);--hot:#ff6f59;--blue:#0361AA;--ok:#3dff8a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -35,8 +30,7 @@ header b{font:800 24px "Barlow Condensed",sans-serif}
 .btn:focus-visible,button:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
 .note{font-family:Kalam,cursive;color:#fff;font-size:19px;transform:rotate(-1.5deg);display:inline-block;border-bottom:2px solid var(--hot);margin:0 0 22px}
 .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center}
-
-/* ===== cofre de aço ===== */
+   
 .vs{container-type:inline-size;width:100%;max-width:420px;margin:0 auto;perspective:1600px;padding-bottom:5cqw}
 .vbody{position:relative;aspect-ratio:1/1.06;border-radius:4cqw;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;
  background:radial-gradient(circle at 5% 4%,#c3cad0 0 1cqw,#434a51 1.3cqw,transparent 1.6cqw),radial-gradient(circle at 95% 4%,#c3cad0 0 1cqw,#434a51 1.3cqw,transparent 1.6cqw),radial-gradient(circle at 5% 96%,#c3cad0 0 1cqw,#434a51 1.3cqw,transparent 1.6cqw),radial-gradient(circle at 95% 96%,#c3cad0 0 1cqw,#434a51 1.3cqw,transparent 1.6cqw),linear-gradient(160deg,#66707a,#343b42 50%,#1f2429);
@@ -210,11 +204,11 @@ header b{font:800 24px "Barlow Condensed",sans-serif}
 
 <script>
 {
-/* ======= CONFIGURAÇÃO: edite aqui ======= */
+/* ======= CONFIGURAÇÃO ======= */
 const CONFIG = {
-  foto: 'img/turma.jpg',      // foto do quebra-cabeça (troque o arquivo pela foto da turma, mesmo nome)
-  grade: 4,                   // 4 = 4x4 peças; 3 = mais fácil
-  letras: ['P','P','G','A'],  // iniciais do curso
+  foto: 'img/turma.jpeg',      // foto do quebra-cabeça;
+  grade: 4,                   // 4 = 4x4 peças;
+  letras: ['P','P','G','A'],  // iniciais do curso;
   senhaHash: 3533269947,      // hash de "328". Para outra senha, rode no console: hashSenha('123')
   textoFinal: 'Você abriu o cofre! O trabalho será entregue pessoalmente, mas agora você já sabe onde ele estava guardado.'
 };
